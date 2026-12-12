@@ -1,13 +1,13 @@
-# Stages a new version on npm when a release is published. The release tag must be v<version>.
-# A maintainer then approves the staged version on npmjs.com.
+# Releases a version when its tag is pushed: `git tag v<version> && git push origin v<version>`.
+# Stages it on npm, where a maintainer approves it, and creates the GitHub release.
 name: Publish
 
 on:
-  release:
-    types: [published]
+  push:
+    tags: ["v*"]
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
@@ -33,3 +33,7 @@ jobs:
           else
             npm stage publish --access public --provenance
           fi
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "${GITHUB_REF_NAME}" > /dev/null 2>&1 || gh release create "${GITHUB_REF_NAME}" --verify-tag --generate-notes
