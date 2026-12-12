@@ -1,0 +1,42 @@
+{
+  "name": "@pagepeeker/sdk",
+  "version": "1.0.0",
+  "description": "PagePeeker's website screenshot API: screenshots of any web page in a real Chrome browser, thumbnails, full pages, signed image links. No dependencies.",
+  "keywords": [
+    "screenshot",
+    "screenshot-api",
+    "website-screenshot",
+    "thumbnail",
+    "webpage-screenshot",
+    "headless-chrome",
+    "url-to-image",
+    "og-image",
+    "pagepeeker"
+  ],
+  "homepage": "https://pagepeeker.com/docs/v3/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PagePeeker/pagepeeker-js.git"
+  },
+  "bugs": "https://github.com/PagePeeker/pagepeeker-js/issues",
+  "license": "MIT",
+  "author": "PagePeeker (https://pagepeeker.com)",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
