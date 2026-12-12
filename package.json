@@ -1,6 +1,6 @@
 {
   "name": "@pagepeeker/sdk",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "PagePeeker's website screenshot API: screenshots of any web page in a real Chrome browser, thumbnails, full pages, signed image links. No dependencies.",
   "keywords": [
     "screenshot",

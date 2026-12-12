@@ -1,6 +1,6 @@
 // PagePeeker screenshot API client. Docs: https://pagepeeker.com/docs/v3/
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.0.1';
 
 const BASE_URL = 'https://api.pagepeeker.com/v3';
 const MAX_WAIT = 60; // seconds
