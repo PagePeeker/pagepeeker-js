@@ -9,6 +9,7 @@ const KEY = 'pp_live_abcdefghijklmnopqrstuvwxyz';
 const ID = 'a'.repeat(32);
 const QUEUED = { id: ID, status: 'queued' };
 const DONE = { id: ID, status: 'done', title: 'Example' };
+const NO_RESPONSE = { error: { code: 'test_error', message: 'The test queued no response for this request.' } };
 
 // A fake API: records each request and replies with the next queued response.
 let server;
@@ -23,7 +24,7 @@ before(async () => {
         req.on('end', () => {
             const json = body ? JSON.parse(body) : null;
             requests.push({ method: req.method, url: req.url, headers: req.headers, body: json });
-            const [status, payload, headers = {}] = responses.shift();
+            const [status, payload, headers = {}] = responses.shift() ?? [500, NO_RESPONSE];
             res.writeHead(status, { 'Content-Type': 'application/json', ...headers });
             res.end(typeof payload === 'string' ? payload : JSON.stringify(payload));
         });
@@ -86,7 +87,7 @@ test('screenshot throws a failed render with its reason', async () => {
 });
 
 test('screenshot times out with the render id', async () => {
-    responses.push([202, QUEUED], [202, QUEUED], [202, QUEUED]);
+    responses.push(...Array(20).fill([202, QUEUED]));
 
     await assert.rejects(client({ timeout: 25 }).screenshot({ url: 'example.com' }), { code: 'timeout', id: ID });
     assert.equal(requests[0].body.wait, 0);
