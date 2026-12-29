@@ -1,5 +1,8 @@
 export declare const VERSION: string;
 
+/** The image formats. The other format is `pdf`. */
+export type ImageFormat = 'jpeg' | 'png' | 'webp';
+
 /** Screenshot options. See https://pagepeeker.com/docs/v3/options/ */
 export interface ShotOptions {
     /** The page to capture, up to 2,048 characters. `https://` is added when there is no scheme. */
@@ -12,13 +15,13 @@ export interface ShotOptions {
     device_scale_factor?: 1 | 2 | 3;
     /** Capture the whole page, not just the window. Default false. */
     full_page?: boolean;
-    /** Default `jpeg`. */
-    format?: 'jpeg' | 'png' | 'webp';
+    /** Default `jpeg`. A `pdf` is the whole page on paper: see `pdf_paper`. It takes no size, quality or `selector`. */
+    format?: ImageFormat | 'pdf';
     /** 1 to 100, for jpeg and webp. Default 80. */
     quality?: number;
     /** Resize the image to this width, 16 to 3,840. */
     width?: number;
-    /** Resize the image to this height, 16 to 16,383. */
+    /** Resize the image to this height, 16 to 16,383. With `full_page`, up to 50,000 for jpeg and png. */
     height?: number;
     /** Seconds to wait after the page has loaded, 0 to 10. Default 0. */
     delay?: number;
@@ -26,6 +29,17 @@ export interface ShotOptions {
     wait_until?: 'load' | 'domcontentloaded' | 'networkidle0' | 'networkidle2';
     /** A CSS selector to wait for before the capture, up to 255 characters. */
     wait_for_selector?: string;
+    /** Capture only the first element this CSS selector matches, up to 255 characters. Not with `full_page`. */
+    selector?: string;
+    /**
+     * Capture the page as a phone or tablet shows it, such as `iphone-17` or `pixel-10`.
+     * Every name: https://pagepeeker.com/docs/v3/options/#devices
+     */
+    device?: string;
+    /** The paper of a PDF. Default `a4`. */
+    pdf_paper?: 'a4' | 'a3' | 'letter' | 'legal';
+    /** Turn a PDF's paper on its side. Default false. */
+    pdf_landscape?: boolean;
     /** Dismiss cookie banners. Default true. */
     block_cookie_banners?: boolean;
     /** Block ads and trackers. Default false. */
@@ -54,7 +68,7 @@ export interface Shot {
     /** 32 hex characters. The same options give the same id. */
     id: string;
     status: 'done' | 'queued' | 'failed';
-    /** The image's URL. */
+    /** The URL of the image or PDF. */
     url?: string;
     rendered_at?: string;
     /** The page's URL after redirects. */
@@ -64,13 +78,15 @@ export interface Shot {
     title?: string;
     description?: string;
     icon?: string;
-    width?: number;
-    height?: number;
+    /** In pixels. Null for a PDF. */
+    width?: number | null;
+    /** In pixels. Null for a PDF. */
+    height?: number | null;
     bytes?: number;
-    content_type?: 'image/jpeg' | 'image/png' | 'image/webp';
-    /** When the image is deleted. */
+    content_type?: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf';
+    /** When the file is deleted. */
     expires_at?: string;
-    /** The image as base64, with `inline`. Null when it is over 10 MB or unavailable. */
+    /** The image or PDF as base64, with `inline`. Null when it is over 10 MB or unavailable. */
     image_base64?: string | null;
     image_base64_omitted?: 'too_large' | 'unavailable';
     /** Why the render failed. See https://pagepeeker.com/docs/v3/errors/#failures */
@@ -80,7 +96,7 @@ export interface Shot {
     failed_at?: string;
 }
 
-/** A finished render, as returned by `screenshot()`. */
+/** A finished image, as returned by `screenshot()`. */
 export interface DoneShot extends Shot {
     status: 'done';
     url: string;
@@ -95,6 +111,13 @@ export interface DoneShot extends Shot {
     bytes: number;
     content_type: 'image/jpeg' | 'image/png' | 'image/webp';
     expires_at: string;
+}
+
+/** A finished PDF, as returned by `screenshot()` with the format `pdf`. */
+export interface DonePdf extends Omit<DoneShot, 'width' | 'height' | 'content_type'> {
+    width: null;
+    height: null;
+    content_type: 'application/pdf';
 }
 
 export interface Usage {
@@ -148,12 +171,14 @@ export declare class PagePeekerError extends Error {
 export declare class PagePeeker {
     constructor(options?: PagePeekerOptions);
     /** Takes a screenshot and waits until it is done. Throws a PagePeekerError if the render fails. */
-    screenshot(options: ShotOptions, settings?: { timeout?: number }): Promise<DoneShot>;
+    screenshot(options: ShotOptions & { format?: ImageFormat }, settings?: { timeout?: number }): Promise<DoneShot>;
+    screenshot(options: ShotOptions & { format: 'pdf' }, settings?: { timeout?: number }): Promise<DonePdf>;
+    screenshot(options: ShotOptions, settings?: { timeout?: number }): Promise<DoneShot | DonePdf>;
     /** Requests a screenshot and returns the response without waiting: done, queued or failed. */
     createShot(options: ShotOptions): Promise<Shot>;
     /** Returns a render by its id: done, queued or failed. */
     getShot(id: string, settings?: { inline?: boolean }): Promise<Shot>;
-    /** Returns the image's bytes. */
+    /** Returns the bytes of the image or PDF. */
     download(shot: Shot): Promise<Uint8Array>;
     /** Returns this period's usage and the plan's limits. */
     usage(): Promise<Usage>;

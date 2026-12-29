@@ -163,6 +163,28 @@ test('signedUrl signs the query with HMAC-SHA256', async () => {
     assert.equal(url, `${baseUrl}/shot?${query}&signature=${signature}`);
 });
 
+test('signedUrl encodes a selector', async () => {
+    const url = await client().signedUrl({ url: 'example.com', selector: '#a > .b', device: 'iphone-17' });
+
+    assert.ok(url.startsWith(`${baseUrl}/shot?url=example.com&selector=%23a%20%3E%20.b&device=iphone-17&key_id=`), url);
+});
+
+test('screenshot returns a PDF, without width and height', async () => {
+    const pdf = { ...DONE, url: `${baseUrl}/files/x.pdf`, content_type: 'application/pdf', width: null, height: null };
+    responses.push([200, pdf], [200, '%PDF-1.4']);
+    const shot = await client().screenshot({ url: 'example.com', format: 'pdf', pdf_paper: 'a3', pdf_landscape: true });
+
+    assert.equal(shot.width, null);
+    assert.deepEqual(requests[0].body, {
+        url: 'example.com',
+        format: 'pdf',
+        pdf_paper: 'a3',
+        pdf_landscape: true,
+        wait: 60,
+    });
+    assert.deepEqual(await client().download(shot), new TextEncoder().encode('%PDF-1.4'));
+});
+
 test('signedUrl refuses wait, fresh and inline, and needs a signing secret', async () => {
     await assert.rejects(client().signedUrl({ url: 'example.com', fresh: true }), { code: 'unknown_option' });
     await assert.rejects(client({ signingSecret: '' }).signedUrl({ url: 'example.com' }), {

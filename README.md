@@ -1,8 +1,8 @@
 # PagePeeker for JavaScript
 
 Website screenshots from Node.js, Deno, Bun and Cloudflare Workers. PagePeeker's screenshot API renders any URL in a real Chrome
-browser and gives you the image: the browser window or the whole page, any size, JPEG, PNG or WebP, with cookie banners and ads
-blocked. This is its JavaScript SDK: one file, no dependencies, with TypeScript types.
+browser and gives you the image: the browser window, the whole page or one element, on a desktop, phone or tablet, as JPEG, PNG,
+WebP or PDF, with cookie banners and ads blocked. This is its JavaScript SDK: one file, no dependencies, with TypeScript types.
 
 - **Docs:** https://pagepeeker.com/docs/v3/
 - **npm:** [`@pagepeeker/sdk`](https://www.npmjs.com/package/@pagepeeker/sdk)
@@ -43,14 +43,22 @@ Without `apiKey`, the SDK reads `PAGEPEEKER_API_KEY` (and `PAGEPEEKER_SIGNING_SE
 
 ## Options
 
-The options are the API's, with its names: https://pagepeeker.com/docs/v3/options/
+The options are the API's, with its names: https://pagepeeker.com/docs/v3/options/, with the names of the
+[devices](https://pagepeeker.com/docs/v3/options/#devices).
 
 ```js
 // The whole page, in PNG, at 2x
 await pp.screenshot({ url: 'example.com', full_page: true, format: 'png', device_scale_factor: 2 });
 
-// A phone-sized window, dark mode, after the page's main element appears
-await pp.screenshot({ url: 'example.com', viewport_width: 390, viewport_height: 844, dark_mode: true, wait_for_selector: 'main' });
+// As an iPhone 17 shows it, in dark mode
+await pp.screenshot({ url: 'example.com', device: 'iphone-17', dark_mode: true });
+
+// One element of the page: its first paragraph
+await pp.screenshot({ url: 'example.com', selector: 'p' });
+
+// A PDF of the whole page, on A4 unless pdf_paper says otherwise; its width and height are null
+const pdf = await pp.screenshot({ url: 'example.com', format: 'pdf', pdf_paper: 'letter' });
+await writeFile('example.pdf', await pp.download(pdf));
 
 // The image as base64 in the response: nothing to download, ready to pass to an AI model or store
 const shot = await pp.screenshot({ url: 'example.com', width: 800, inline: true });
@@ -106,7 +114,7 @@ A `429` (over your requests a minute) is retried after its `Retry-After` when th
 | `screenshot(options, { timeout })` | Renders and waits until done; throws a failed render. `timeout` in ms, 120,000 by default. |
 | `createShot(options)` | `POST /v3/shot`: returns the response without waiting (`done`, `queued` or `failed`). |
 | `getShot(id, { inline })` | `GET /v3/shot/{id}`: returns a render by its id. |
-| `download(shot)` | The image's bytes (`Uint8Array`), from `image_base64` or its `url`. |
+| `download(shot)` | The bytes of the image or PDF (`Uint8Array`), from `image_base64` or its `url`. |
 | `signedUrl(options)` | A signed link, for an `<img src>`. |
 | `usage()` | Renders used this period, and your plan's limits. |
 | `reasons()`, `reason(code)` | The reasons a render can fail: all of them, or one. |

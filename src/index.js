@@ -1,6 +1,6 @@
 // PagePeeker screenshot API client. Docs: https://pagepeeker.com/docs/v3/
 
-export const VERSION = '1.0.1';
+export const VERSION = '1.1.0';
 
 const BASE_URL = 'https://api.pagepeeker.com/v3';
 const MAX_WAIT = 60; // seconds
@@ -63,7 +63,7 @@ export class PagePeeker {
             return Uint8Array.from(atob(shot.image_base64), (char) => char.charCodeAt(0));
         }
         if (!shot.url) {
-            throw new PagePeekerError('invalid_response', `Render ${shot.id} has no image (status: ${shot.status}).`, {
+            throw new PagePeekerError('invalid_response', `Render ${shot.id} has no file (status: ${shot.status}).`, {
                 id: shot.id,
             });
         }
